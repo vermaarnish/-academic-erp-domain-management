@@ -1,0 +1,33 @@
+# Java and Maven
+**/target/
+*.class
+*.log
+
+# React and Node.js
+**/node_modules/
+**/dist/
+**/coverage/
+
+# IntelliJ IDEA
+**/.idea/
+**/.run/
+*.iml
+
+# VS Code
+**/.vscode/
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-secret.properties
+**/client_secret*.json
+**/credentials.json
+**/secrets.json
+
+# Temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
