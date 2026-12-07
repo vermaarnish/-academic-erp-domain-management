@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 
 @Configuration
 @EnableWebSecurity
@@ -73,11 +74,41 @@ public class SecurityConfig {
 
                 // Configure Google OAuth
                 .oauth2Login(oauth -> oauth
+
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(customOidcUserService)
                         )
-                        .defaultSuccessUrl("http://localhost:5173/", true)
-                        .failureUrl("/login?error")
+
+                        .defaultSuccessUrl(
+                                "http://localhost:5173/", true
+                        )
+
+                        // Handle authentication failures
+                        .failureHandler((request, response, exception) -> {
+
+                            String errorCode = "login_failed";
+
+                            if (exception instanceof
+                                    OAuth2AuthenticationException ex) {
+
+                                String code =
+                                        ex.getError().getErrorCode();
+
+                                if ("employee_not_found".equals(code)) {
+
+                                    errorCode = "employee_not_found";
+
+                                } else if ("unverified_email".equals(code)) {
+
+                                    errorCode = "unverified_email";
+                                }
+                            }
+
+                            response.sendRedirect(
+                                    "http://localhost:5173/?error="
+                                            + errorCode
+                            );
+                        })
                 )
 
                 // Unauthenticated request handling

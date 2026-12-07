@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { api, secureApi } from './api';
 import './App.css';
@@ -32,17 +31,65 @@ function App() {
   const [busy, setBusy] = useState(false);
 
 
+  // Handle Google login errors
+
+  const [loginError, setLoginError] = useState(() => {
+
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('error');
+
+    switch (code) {
+
+      case 'employee_not_found':
+        return 'Your Google account is not authorized. Please sign in using a registered employee account.';
+
+      case 'unverified_email':
+        return 'Your Google email address is not verified. Please verify your email and try again.';
+
+      case 'login_failed':
+        return 'Login failed. Please try again.';
+
+      default:
+        return '';
+    }
+  });
+
+
+  // Remove authentication error parameter from URL
+
+  useEffect(() => {
+
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.has('error')) {
+
+      url.searchParams.delete('error');
+
+      window.history.replaceState(
+        window.history.state,
+        '',
+        url.pathname + url.search + url.hash
+      );
+    }
+
+  }, []);
+
+
   // 1. Load application
 
   useEffect(() => {
 
     async function loadApplication() {
+
       try {
 
         const currentUser = await api('/api/auth/me');
+
         setUser(currentUser);
+        setLoginError('');
 
         const data = await api('/api/domains');
+
         setDomains(data);
 
       } catch (err) {
@@ -54,6 +101,7 @@ function App() {
         }
 
       } finally {
+
         setLoading(false);
       }
     }
@@ -66,7 +114,9 @@ function App() {
   // 2. Refresh domains
 
   async function loadDomains() {
+
     const data = await api('/api/domains');
+
     setDomains(data);
   }
 
@@ -74,6 +124,10 @@ function App() {
   // 3. Google login
 
   function login() {
+
+    setLoginError('');
+    setError('');
+
     window.location.href =
       'http://localhost:8080/oauth2/authorization/google';
   }
@@ -82,6 +136,7 @@ function App() {
   // 4. Logout
 
   async function logout() {
+
     setBusy(true);
 
     try {
@@ -98,10 +153,14 @@ function App() {
       setSearch('');
       setError('');
       setSuccess('');
+      setLoginError('');
 
     } catch (err) {
+
       setError(err.message);
+
     } finally {
+
       setBusy(false);
     }
   }
@@ -300,6 +359,7 @@ function App() {
   if (!user) {
 
     return (
+
       <div className="login-page">
 
         <div className="login-card">
@@ -310,14 +370,55 @@ function App() {
 
           <p>Student Domain Management System</p>
 
+
+          {/* Authentication error message */}
+
+          {loginError && (
+
+            <div
+              className="error"
+              role="alert"
+              style={{
+                backgroundColor: '#fee2e2',
+                color: '#b91c1c',
+                border: '1px solid #fca5a5',
+                borderRadius: '8px',
+                padding: '12px',
+                marginBottom: '20px',
+                fontSize: '14px',
+                lineHeight: '1.5',
+                textAlign: 'center'
+              }}
+            >
+
+              <strong>Authentication Failed</strong>
+
+              <p style={{ margin: '6px 0 0' }}>
+                {loginError}
+              </p>
+
+            </div>
+
+          )}
+
+
+          {/* Other application errors */}
+
+          {!loginError && error && (
+
+            <p className="error" role="alert">
+              {error}
+            </p>
+
+          )}
+
+
           <button
             className="google-button"
             onClick={login}
           >
             Sign in with Google
           </button>
-
-          {error && <p className="error">{error}</p>}
 
           <p className="footer-text">
             Secure access for registered employees
@@ -326,6 +427,7 @@ function App() {
         </div>
 
       </div>
+
     );
   }
 
@@ -366,8 +468,11 @@ function App() {
       <header className="navbar">
 
         <div>
+
           <h2>Academic ERP</h2>
+
           <small>Student Domain Management</small>
+
         </div>
 
         <div className="user-details">
@@ -376,7 +481,10 @@ function App() {
 
           <span className="role">{user.role}</span>
 
-          <button onClick={logout} disabled={busy}>
+          <button
+            onClick={logout}
+            disabled={busy}
+          >
             Logout
           </button>
 
@@ -394,11 +502,19 @@ function App() {
         <p>Welcome, {user.name || user.email}</p>
 
         {error && (
-          <p className="error" role="alert">{error}</p>
+
+          <p className="error" role="alert">
+            {error}
+          </p>
+
         )}
 
         {success && (
-          <p className="success">{success}</p>
+
+          <p className="success">
+            {success}
+          </p>
+
         )}
 
 
@@ -407,23 +523,38 @@ function App() {
         <div className="stats">
 
           <div className="stat-card">
+
             <p>Total Domains</p>
+
             <h2>{domains.length}</h2>
+
           </div>
 
+
           <div className="stat-card">
+
             <p>Total Students</p>
+
             <h2>{totalStudents}</h2>
+
           </div>
 
+
           <div className="stat-card">
+
             <p>Total Capacity</p>
+
             <h2>{totalCapacity}</h2>
+
           </div>
 
+
           <div className="stat-card">
+
             <p>Available Seats</p>
+
             <h2>{totalCapacity - totalStudents}</h2>
+
           </div>
 
         </div>
@@ -438,6 +569,7 @@ function App() {
             <h2>Academic Domains</h2>
 
             {isAdmin && (
+
               <button
                 className="primary-button"
                 onClick={openAddForm}
@@ -445,13 +577,18 @@ function App() {
               >
                 + Add Domain
               </button>
+
             )}
 
           </div>
 
+
           {!isAdmin && (
+
             <p>You have read-only access.</p>
+
           )}
+
 
           <input
             className="search-input"
@@ -460,10 +597,13 @@ function App() {
             onChange={event => setSearch(event.target.value)}
           />
 
+
           <table>
 
             <thead>
+
               <tr>
+
                 <th>ID</th>
                 <th>Program</th>
                 <th>Batch</th>
@@ -473,8 +613,11 @@ function App() {
                 <th>Qualification</th>
 
                 {isAdmin && <th>Actions</th>}
+
               </tr>
+
             </thead>
+
 
             <tbody>
 
@@ -483,12 +626,19 @@ function App() {
                 <tr key={domain.domainId}>
 
                   <td>{domain.domainId}</td>
+
                   <td>{domain.program}</td>
+
                   <td>{domain.batch}</td>
+
                   <td>{domain.capacity}</td>
+
                   <td>{domain.enrolledStudents}</td>
+
                   <td>{domain.availableSeats}</td>
+
                   <td>{domain.qualification}</td>
+
 
                   {isAdmin && (
 
@@ -504,6 +654,7 @@ function App() {
                           Students
                         </button>
 
+
                         <button
                           className="edit-button"
                           onClick={() => openEditForm(domain)}
@@ -511,6 +662,7 @@ function App() {
                         >
                           Edit
                         </button>
+
 
                         <button
                           className="delete-button"
@@ -530,12 +682,17 @@ function App() {
 
               ))}
 
+
               {filteredDomains.length === 0 && (
+
                 <tr>
+
                   <td colSpan={isAdmin ? 8 : 7}>
                     No domains found.
                   </td>
+
                 </tr>
+
               )}
 
             </tbody>
@@ -554,16 +711,26 @@ function App() {
             <div className="modal">
 
               <h2>
+
                 {editingId === null
                   ? 'Add New Domain'
                   : 'Edit Domain'}
+
               </h2>
 
-              {error && <p className="error">{error}</p>}
+
+              {error && (
+
+                <p className="error">{error}</p>
+
+              )}
+
 
               <form onSubmit={handleSubmit}>
 
-                <label htmlFor="program">Program Name</label>
+                <label htmlFor="program">
+                  Program Name
+                </label>
 
                 <input
                   id="program"
@@ -574,7 +741,10 @@ function App() {
                   required
                 />
 
-                <label htmlFor="batch">Batch</label>
+
+                <label htmlFor="batch">
+                  Batch
+                </label>
 
                 <input
                   id="batch"
@@ -587,7 +757,10 @@ function App() {
                   required
                 />
 
-                <label htmlFor="capacity">Capacity</label>
+
+                <label htmlFor="capacity">
+                  Capacity
+                </label>
 
                 <input
                   id="capacity"
@@ -599,7 +772,10 @@ function App() {
                   required
                 />
 
-                <label htmlFor="qualification">Qualification</label>
+
+                <label htmlFor="qualification">
+                  Qualification
+                </label>
 
                 <textarea
                   id="qualification"
@@ -610,6 +786,7 @@ function App() {
                   required
                 />
 
+
                 <div className="form-actions">
 
                   <button
@@ -617,12 +794,15 @@ function App() {
                     className="cancel-button"
                     disabled={busy}
                     onClick={() => {
+
                       setShowForm(false);
+
                       setError('');
                     }}
                   >
                     Cancel
                   </button>
+
 
                   <button
                     type="submit"
@@ -652,14 +832,19 @@ function App() {
             <div className="section-header">
 
               <h2>
+
                 Students — {selectedDomain.program}
                 {' '}({selectedDomain.batch})
+
               </h2>
+
 
               <button
                 className="cancel-button"
                 onClick={() => {
+
                   setSelectedDomain(null);
+
                   setStudents([]);
                 }}
               >
@@ -668,7 +853,11 @@ function App() {
 
             </div>
 
-            <p>Total enrolled students: {students.length}</p>
+
+            <p>
+              Total enrolled students: {students.length}
+            </p>
+
 
             {students.length === 0 ? (
 
@@ -679,15 +868,20 @@ function App() {
               <table>
 
                 <thead>
+
                   <tr>
+
                     <th>Roll Number</th>
                     <th>Name</th>
                     <th>Email</th>
                     <th>CGPA</th>
                     <th>Credits</th>
                     <th>Graduation Year</th>
+
                   </tr>
+
                 </thead>
+
 
                 <tbody>
 
@@ -702,8 +896,11 @@ function App() {
                       </td>
 
                       <td>{student.email}</td>
+
                       <td>{student.cgpa}</td>
+
                       <td>{student.totalCredits}</td>
+
                       <td>{student.graduationYear}</td>
 
                     </tr>
