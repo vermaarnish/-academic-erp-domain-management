@@ -1,3 +1,4 @@
+
 # Academic ERP – Student Domain Management System
 
 ## Project Information
@@ -14,18 +15,11 @@
 
 ## Overview
 
-The Student Domain Management System is a full-stack web application
-developed as part of the Academic Enterprise Resource Planning (ERP)
-system.
+The Student Domain Management System is a full-stack web application developed as part of the Academic Enterprise Resource Planning (ERP) system.
 
-The application enables administrative employees to manage academic
-domains, including their programme, batch, intake capacity and
-qualification requirements. It also allows administrators to view
-students enrolled in a particular academic domain.
+The application enables administrative employees to manage academic domains, including their programme, batch, intake capacity and qualification requirements. It also allows administrators to view students enrolled in a particular academic domain.
 
-The system implements Google OAuth 2.0 authentication, Role-Based
-Access Control (RBAC), input validation, database integrity constraints
-and centralized exception handling.
+The system implements Google OAuth 2.0 authentication, Role-Based Access Control (RBAC), input validation, database integrity constraints and centralized exception handling.
 
 ## Features
 
@@ -45,18 +39,21 @@ and centralized exception handling.
 - Centralized exception handling
 - CSRF protection
 - Secure logout
+- User-friendly authentication error messages for unauthorized login attempts
+- Automated backend integration testing (22 tests passed)
 
 ## Technology Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React, JavaScript, HTML, CSS, Vite |
-| Backend | Java 21, Spring Boot |
+| Backend | Java (17 compilation target), Spring Boot |
 | Authentication | Google OAuth 2.0, OpenID Connect |
 | Security | Spring Security |
 | ORM | Spring Data JPA, Hibernate |
 | Database | MySQL |
 | Build Tools | Maven, npm |
+| Testing | JUnit 5, Spring Boot Test, MockMvc, Spring Security Test |
 | Version Control | Git, GitHub |
 | Development Tools | IntelliJ IDEA, VS Code, DBeaver |
 
@@ -73,8 +70,7 @@ flowchart TD
     R --> DB[(MySQL Database)]
 ```
 
-The application follows a layered architecture to maintain separation
-of concerns.
+The application follows a layered architecture to maintain separation of concerns.
 
 - Controller Layer: Handles HTTP requests and responses.
 - Service Layer: Implements business logic and validations.
@@ -100,13 +96,11 @@ The system supports two types of users.
 | View Enrolled Students | Yes | No |
 | Logout | Yes | Yes |
 
-The role of an authenticated employee is determined using the
-department associated with that employee in the database.
+The role of an authenticated employee is determined using the department associated with that employee in the database.
 
-Employees belonging to the Admin department receive administrative
-privileges. Other registered employees receive Normal User privileges.
+Employees belonging to the Admin department receive administrative privileges. Other registered employees receive Normal User privileges.
 
-Unregistered users are denied access.
+Unregistered users are denied access and redirected to the login page with an appropriate authentication error message.
 
 ## Database Design
 
@@ -203,26 +197,17 @@ erDiagram
 ## Business Rules
 
 1. A domain must have a valid programme, batch, capacity and qualification.
-
 2. Two domains cannot have the same programme and batch combination.
-
 3. Domain capacity must be greater than zero.
-
-4. Domain capacity cannot be reduced below the number of enrolled
-   students.
-
+4. Domain capacity cannot be reduced below the number of enrolled students.
 5. A domain containing enrolled students cannot be deleted.
-
 6. Only administrative employees can create, update or delete domains.
-
 7. Only administrative employees can view enrolled student information.
-
 8. Users must be registered employees to access the application.
 
 ## Exception Handling
 
-The application uses centralized exception handling to return
-appropriate HTTP status codes.
+The application uses centralized exception handling to return appropriate HTTP status codes.
 
 | Status Code | Description |
 |---|---|
@@ -232,6 +217,8 @@ appropriate HTTP status codes.
 | 403 Forbidden | Insufficient access privileges |
 | 404 Not Found | Requested resource does not exist |
 | 409 Conflict | Duplicate data or business rule violation |
+
+Unauthorized Google login attempts are handled by displaying a meaningful authentication error message on the frontend login page.
 
 ## Application Screenshots
 
@@ -271,6 +258,11 @@ academic-erp-domain-management/
 │   │   │   └── resources/
 │   │   │       └── application.properties
 │   │   └── test/
+│   │       └── java/com/academic/erp/
+│   │           ├── DomainIntegrationTest.java
+│   │           └── ErpApplicationTests.java
+│   ├── mvnw
+│   ├── mvnw.cmd
 │   └── pom.xml
 │
 ├── frontend/
@@ -290,7 +282,8 @@ academic-erp-domain-management/
 │   └── insert_data.sql
 │
 ├── report/
-│   └── screenshot/
+│   ├── screenshot/
+│   └── Project report (PDF)
 │
 ├── .gitignore
 └── README.md
@@ -300,7 +293,7 @@ academic-erp-domain-management/
 
 ### Prerequisites
 
-- Java Development Kit 21
+- JDK 21 (recommended; Maven compilation target is Java 17)
 - Node.js and npm
 - MySQL Server
 - Git
@@ -309,18 +302,15 @@ academic-erp-domain-management/
 
 ### 1. Clone the Repository
 
-Clone this repository using the URL available under the
-Code button on GitHub.
-
 ```bash
-git clone <repository-url>
+git clone https://github.com/vermaarnish/-academic-erp-domain-management.git academic-erp-domain-management
+
 cd academic-erp-domain-management
 ```
 
 ### 2. Database Configuration
 
-Start the MySQL server and execute the following SQL scripts
-on a fresh database in the specified order:
+Start the MySQL server and execute the following SQL scripts on a fresh database in the specified order:
 
 1. `database/create_tables.sql`
 2. `database/alter_tables.sql`
@@ -334,11 +324,9 @@ academic_erp
 
 The sample employee records contain placeholder email addresses.
 
-Update these email addresses locally using the Google accounts
-intended for Admin and Normal User authentication.
+Update these email addresses locally using the Google accounts intended for Admin and Normal User authentication.
 
-Do not execute the initialization scripts repeatedly on an
-already initialized database.
+Do not execute the initialization scripts repeatedly on an already initialized database.
 
 ### 3. Google OAuth Configuration
 
@@ -356,13 +344,11 @@ Configure the following OAuth scopes:
 - profile
 - email
 
-If the OAuth application is in testing mode, register the
-required Google accounts as test users.
+If the OAuth application is in testing mode, register the required Google accounts as test users.
 
 ### 4. Configure Environment Variables
 
-Configure the following environment variables in the local
-IntelliJ Run Configuration:
+Configure the following environment variables in the local IntelliJ Run Configuration or in the terminal used to start the backend:
 
 | Variable | Description |
 |---|---|
@@ -370,11 +356,21 @@ IntelliJ Run Configuration:
 | GOOGLE_CLIENT_ID | Google OAuth Client ID |
 | GOOGLE_CLIENT_SECRET | Google OAuth Client Secret |
 
-Verify that the datasource URL and username in the backend
-configuration match the local MySQL installation.
+Verify that the datasource URL and username in the backend configuration match the local MySQL installation.
 
-Actual passwords and OAuth credentials are intentionally
-excluded from this repository.
+Keep actual passwords and OAuth credentials outside version control.
+
+For a normal backend launch from Windows PowerShell, enter your actual local credentials at the following prompts:
+
+```powershell
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Enter MySQL password" -AsSecureString)).Password
+
+$env:GOOGLE_CLIENT_ID = Read-Host "Enter Google OAuth client ID"
+
+$env:GOOGLE_CLIENT_SECRET = [System.Net.NetworkCredential]::new("", (Read-Host "Enter Google OAuth client secret" -AsSecureString)).Password
+```
+
+Use a fresh terminal for normal application launches, not the terminal configured for automated tests.
 
 ### 5. Run the Backend
 
@@ -386,8 +382,7 @@ Configure the required environment variables and run:
 ErpApplication.java
 ```
 
-Alternatively, after setting the required environment variables
-in the terminal, run the following on Windows:
+Alternatively, after setting the required environment variables in the terminal, run the following on Windows:
 
 ```powershell
 cd backend
@@ -416,21 +411,19 @@ Open the application in a web browser:
 http://localhost:5173
 ```
 
-The Vite development proxy forwards API requests to the
-Spring Boot backend.
+The Vite development proxy forwards API requests to the Spring Boot backend.
 
-Ensure that MySQL, Spring Boot and React are running
-simultaneously.
+Ensure that MySQL, Spring Boot and React are running simultaneously.
 
 ## Testing Scenarios
 
-The following scenarios can be used to verify the application:
+The following scenarios can be used to verify the application manually:
 
 | Test Scenario | Expected Result |
 |---|---|
 | Admin login | Administrative dashboard displayed |
 | Normal User login | Read-only access to domains |
-| Unregistered user login | Access denied |
+| Unregistered user login | Authentication error message displayed |
 | Create valid domain | Domain created successfully |
 | Duplicate programme and batch | Request rejected |
 | Invalid capacity | Validation error |
@@ -441,6 +434,125 @@ The following scenarios can be used to verify the application:
 | Delete populated domain | Request rejected |
 | Unauthorized modification | Access denied |
 | Logout | Session terminated |
+
+## Automated Backend Testing
+
+The backend includes 22 automated integration tests implemented using JUnit, Spring Boot Test, MockMvc and Spring Security Test.
+
+The test file is located at:
+
+```text
+backend/src/test/java/com/academic/erp/DomainIntegrationTest.java
+```
+
+The tests were executed against a separate MySQL database (`academic_erp_test`) to isolate testing operations from the original application database.
+
+Google OpenID Connect authentication is simulated using Spring Security's `oidcLogin()` helper. Transactional rollback is configured to prevent permanent changes to test records.
+
+### Test Coverage
+
+| Testing Area | Tests | What Was Verified |
+|---|---:|---|
+| Authentication and RBAC | 9 | Authentication requirements, user roles and access restrictions |
+| CSRF Protection | 1 | Rejection of administrative POST requests without a CSRF token |
+| Domain and Student Retrieval | 3 | Domain details, nonexistent domains and empty student lists |
+| Domain Creation | 2 | Successful creation, seat calculation and duplicate detection |
+| Input Validation | 4 | Blank fields, invalid capacity, missing body and malformed JSON |
+| Domain Modification | 1 | Updating domain details and available seats |
+| Domain Deletion | 2 | Deleting an empty domain and rejecting nonexistent IDs |
+| **Total** | **22** | **All tests passed** |
+
+### Test Results
+
+| Parameter | Observed Result |
+|---|---:|
+| Tests Executed | 22 |
+| Tests Passed | 22 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Success Rate | 100% |
+| Total Maven Build Duration | 43.404 seconds |
+| Build Status | SUCCESS |
+
+Test execution date: 7 December 2026.
+
+The following result was obtained after executing the automated integration tests:
+
+```text
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] BUILD SUCCESS
+[INFO] Total time: 43.404 s
+```
+
+### Running the Automated Tests
+
+#### Step 1: Create a Separate Test Database
+
+Create a new MySQL database:
+
+```sql
+CREATE DATABASE IF NOT EXISTS academic_erp_test;
+```
+
+Make temporary copies of the following SQL scripts:
+
+- `create_tables.sql`
+- `alter_tables.sql`
+- `insert_data.sql`
+
+Replace references to `academic_erp` with `academic_erp_test` in the copied scripts and ensure that each script targets the test database.
+
+Execute the scripts in the specified order.
+
+Do not modify the original SQL scripts or repeatedly insert the seed data into an already initialized database.
+
+#### Step 2: Configure Test Environment Variables
+
+Open a new Windows PowerShell terminal in the project root directory.
+
+```powershell
+cd backend
+
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/academic_erp_test?allowPublicKeyRetrieval=true&useSSL=false"
+
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Enter MySQL password" -AsSecureString)).Password
+
+$env:GOOGLE_CLIENT_ID = "test-client-id"
+
+$env:GOOGLE_CLIENT_SECRET = "test-client-secret"
+```
+
+The dummy OAuth credentials are used only for simulated authentication during automated testing.
+
+Verify the database URL:
+
+```powershell
+echo $env:SPRING_DATASOURCE_URL
+```
+
+Ensure that the URL points to `academic_erp_test` instead of the original `academic_erp` database.
+
+#### Step 3: Execute the Automated Tests
+
+```powershell
+.\mvnw.cmd "-Dtest=DomainIntegrationTest" test
+```
+
+The Maven test runner executes the 22 integration tests and displays the test results.
+
+Close the testing terminal after execution to discard temporary environment variables and prevent them from affecting normal application launches.
+
+### Testing Limitations
+
+Google OpenID Connect authentication is simulated during automated integration testing rather than exercising the live Google OAuth callback or employee-to-role mapping.
+
+Actual administrator login and unauthorized login behaviour were verified separately through the application interface.
+
+Performance testing, load testing and database unavailability testing are outside the scope of the automated test suite.
 
 ## Security
 
@@ -456,31 +568,49 @@ The application implements the following security mechanisms:
 - Input validation
 - Database integrity constraints
 - Environment variable-based credential management
+- Meaningful unauthorized login error handling
 
-Sensitive credentials and local IDE configurations are excluded
-from version control.
+Sensitive credentials and local IDE configurations should remain excluded from version control.
 
-## Database Design Report
+## Project Report
 
-The database design report covers:
+The complete mini-project report, including the database design report, is available in the report directory of this repository.
 
-1. Conceptual Design using UML Class Diagram.
-2. Logical Design using Object-Relational Mapping.
-3. Implementation Design using SQL scripts.
+[View Project Report Directory](report/)
 
-The final Database Design Report PDF will be added to the
-report directory.
+The report includes:
+
+- Abstract and Introduction
+- Problem Statement and Objectives
+- Functional Requirements
+- System Architecture and Technology Stack
+- Conceptual Database Design
+- Logical Design and ORM Mapping
+- Database Implementation Scripts
+- Frontend and Backend Implementation
+- REST API Documentation
+- Google OAuth 2.0 Authentication
+- Role-Based Access Control
+- Automated Testing and Results
+- Exception and Validation Results
+- Manual and System Verification
+- Conclusion and Future Scope
+
+## Future Scope
+
+- Integration with the Student Admission module.
+- Advanced filtering, sorting and pagination.
+- Administrative interface for managing employee roles and permissions.
+- Audit logging for domain creation, modification and deletion.
+- Graphical reports and student enrollment analytics.
 
 ## Conclusion
 
-The Academic ERP Student Domain Management System provides
-a structured and secure solution for managing academic domains
-and their associated students.
+The Academic ERP Student Domain Management System provides a structured and secure solution for managing academic domains and their associated students.
 
-The project demonstrates full-stack application development,
-REST API design, relational database management, authentication,
-authorization, validation and exception handling using
-React, Spring Boot and MySQL.
+The project demonstrates full-stack application development, REST API design, relational database management, authentication, authorization, validation and exception handling using React, Spring Boot and MySQL.
+
+All 22 automated backend integration tests were executed successfully with zero failures, errors or skipped tests, validating the tested CRUD operations, input validation and security restrictions.
 
 ## Author
 
@@ -492,3 +622,6 @@ React, Spring Boot and MySQL.
 - CSE513B – Enterprise Software Development
 
 Developed as an individual academic mini project.
+
+
+
